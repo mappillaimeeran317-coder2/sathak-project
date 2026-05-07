@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Wholesale Management</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/i18n.js" defer></script>
+    <script src="js/app.js"></script>
+</head>
+<body class="dark-theme">
+    <div id="app">
+        <!-- Login Page -->
+        <div id="login-page" class="view">
+            <div class="login-card">
+                <h2 data-i18n="login_title"><i class="fas fa-box-open"></i> Wholesale Manager</h2>
+                <p data-i18n="login_subtitle">Sign in to your account</p>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label data-i18n="username">Username</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="password">Password</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <button type="submit" class="btn-primary" data-i18n="login_btn">Login</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dashboard Shell -->
+        <div id="main-shell" class="view hidden">
+            <aside id="sidebar">
+                <div class="sidebar-header">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Wholesale Admin</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li class="active" data-view="dashboard"><i class="fas fa-home"></i> <span>Dashboard</span></li>
+                        <li data-view="workers" class="admin-only"><i class="fas fa-users"></i> <span>Workers</span></li>
+                        <li data-view="stores"><i class="fas fa-store"></i> <span>Stores</span></li>
+                        <li data-view="products"><i class="fas fa-boxes"></i> <span>Products</span></li>
+                        <li data-view="billing"><i class="fas fa-file-invoice-dollar"></i> <span>Billing</span></li>
+                        <li data-view="collections"><i class="fas fa-money-bill-wave"></i> <span>Collections</span></li>
+                        <li data-view="reports"><i class="fas fa-file-alt"></i> <span>Reports</span></li>
+                    </ul>
+                </nav>
+                <div class="sidebar-footer">
+                    <button id="theme-toggle"><i class="fas fa-moon"></i></button>
+                    <button id="lang-toggle">Tamil</button>
+                    <button id="logout-btn"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </aside>
+
+            <main id="content">
+                <header>
+                    <div class="header-left">
+                        <h1 id="view-title">Dashboard</h1>
+                    </div>
+                    <div class="header-right">
+                        <div class="user-info">
+                            <span id="user-name">Admin</span>
+                            <img src="https://ui-avatars.com/api/?name=Admin&background=random" alt="User">
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Views -->
+                <section id="dashboard-view" class="sub-view">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <i class="fas fa-dollar-sign"></i>
+                            <div class="stat-info">
+                                <h3>Total Sales</h3>
+                                <p id="total-sales">₹0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-clock"></i>
+                            <div class="stat-info">
+                                <h3>Pending</h3>
+                                <p id="pending-amount">₹0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-users"></i>
+                            <div class="stat-info">
+                                <h3>Workers</h3>
+                                <p id="total-workers">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-brain"></i>
+                            <div class="stat-info">
+                                <h3>AI Prediction</h3>
+                                <p id="ai-prediction">Calculating...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="charts-grid">
+                        <div class="chart-container card">
+                            <h3>Sales Trend</h3>
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                        <div class="chart-container card">
+                            <h3>Collection Performance</h3>
+                            <canvas id="collectionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="analytics-row">
+                        <div class="card top-products">
+                            <h3>Top Selling Products</h3>
+                            <ul id="top-products-list"></ul>
+                        </div>
+                        <div class="card risk-analysis">
+                            <h3>AI Payment Risk Analysis</h3>
+                            <div id="risk-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="workers-view" class="sub-view hidden">
+                    <div class="action-bar">
+                        <button class="btn-primary" onclick="openModal('worker-modal')">+ Add Worker</button>
+                        <input type="text" placeholder="Search workers..." onkeyup="filterTable('workers-table', this.value)">
+                    </div>
+                    <div class="table-container card">
+                        <table id="workers-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Area</th>
+                                    <th>Phone</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="products-view" class="sub-view hidden">
+                    <div class="action-bar">
+                        <button class="btn-primary" onclick="openModal('product-modal')">+ Add Product</button>
+                    </div>
+                    <div class="table-container card">
+                        <table id="products-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Stock</th>
+                                    <th>Buy Price</th>
+                                    <th>Sell Price</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="billing-view" class="sub-view hidden">
+                    <div class="billing-container card">
+                        <form id="billing-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Select Store</label>
+                                    <select id="bill-store" required></select>
+                                </div>
+                            </div>
+                            <div id="bill-items">
+                                <!-- Dynamic rows -->
+                            </div>
+                            <button type="button" class="btn-secondary" onclick="addBillRow()">+ Add Item</button>
+                            <div class="billing-summary">
+                                <p>Total: ₹<span id="bill-total">0</span></p>
+                                <input type="number" id="bill-paid" placeholder="Paid Amount" value="0">
+                                <button type="submit" class="btn-primary">Generate Bill & QR</button>
+                            </div>
+                        </form>
+                        <div id="qr-container" class="hidden">
+                            <h3>Scan to Pay</h3>
+                            <div id="qrcode"></div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Modals -->
+        <div id="worker-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Add New Worker</h3>
+                <form id="worker-form">
+                    <input type="text" placeholder="Username" id="w-username" required>
+                    <input type="text" placeholder="Full Name" id="w-name" required>
+                    <input type="text" placeholder="Area" id="w-area" required>
+                    <input type="text" placeholder="Phone" id="w-phone" required>
+                    <div class="modal-actions">
+                        <button type="button" onclick="closeModal('worker-modal')">Cancel</button>
+                        <button type="submit" class="btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</body>
+</html>
